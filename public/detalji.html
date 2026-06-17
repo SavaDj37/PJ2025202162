@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalji :: UFC Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body data-bs-theme="dark">
+    <main class="container page-shell">
+        <div class="row g-3">
+            <div class="col-12 col-lg-7">
+                <div id="event-cover" class="card event-card"></div>
+            </div>
+            <div class="col-12 col-lg-5">
+                <div class="card mb-3">
+                    <div class="card-header fw-bold" id="title"></div>
+                    <div class="card-body">
+                        <p class="fight-name mb-3" id="headline"></p>
+                        <ul class="list-group list-group-flush fw-bold">
+                            <li class="list-group-item">
+                                <i class="fa-solid fa-trophy"></i>
+                                <span id="weight"></span>
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <span id="date"></span>
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span id="venue"></span>
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fa-solid fa-users"></i>
+                                <span id="capacity"></span> mesta
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-primary" type="button" id="reserve">
+                            <i class="fa-solid fa-ticket"></i> Rezervisi kartu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search)
+        const id = params.get('id')
+
+        if (id == null || id == '') {
+            window.location.href = '/eventi.html'
+        }
+
+        retrieveData(`/api/ufc-event/${id}`, (event) => {
+            document.getElementById('event-cover').style.backgroundImage = `url('${event.imageUrl}')`
+            document.getElementById('title').innerText = event.title
+            document.getElementById('headline').innerText = event.headlineFight
+            document.getElementById('weight').innerText = event.weightClass
+            document.getElementById('date').innerText = formatDateTime(event.eventDate)
+            document.getElementById('venue').innerText = `${event.venue.name}, ${event.venue.city}`
+            document.getElementById('capacity').innerText = event.venue.capacity
+
+            document.getElementById('reserve').addEventListener('click', () => {
+                reserveTicket(event.eventId)
+            })
+        })
+    </script>
+</body>
+
+</html>

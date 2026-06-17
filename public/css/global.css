@@ -1,0 +1,142 @@
+:root {
+    --ufc-red: #d9232e;
+    --ufc-gold: #f2b84b;
+    --ufc-panel: #171819;
+    --ufc-panel-soft: #202124;
+    --ufc-line: #34363a;
+}
+
+body {
+    background: #101113;
+    color: #f5f5f5;
+}
+
+.navbar {
+    border-bottom: 1px solid var(--ufc-line);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.brand-mark {
+    color: var(--ufc-red);
+}
+
+.page-shell {
+    padding-bottom: 32px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0;
+}
+
+.section-title i {
+    color: var(--ufc-gold);
+}
+
+.crud-container {
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.card {
+    background: var(--ufc-panel);
+    border: 1px solid var(--ufc-line);
+    border-radius: 8px;
+}
+
+.card-header,
+.card-footer {
+    border-color: var(--ufc-line);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--ufc-line);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--ufc-red);
+    --bs-btn-border-color: var(--ufc-red);
+    --bs-btn-hover-bg: #b71d27;
+    --bs-btn-hover-border-color: #b71d27;
+}
+
+.btn-info {
+    --bs-btn-bg: var(--ufc-gold);
+    --bs-btn-border-color: var(--ufc-gold);
+    --bs-btn-color: #111;
+    --bs-btn-hover-bg: #d89c27;
+    --bs-btn-hover-border-color: #d89c27;
+    --bs-btn-hover-color: #111;
+}
+
+.event-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.event-card {
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background-color: var(--ufc-panel-soft);
+    background-position: center;
+    background-size: cover;
+}
+
+.event-card .card-body,
+.event-card .card-footer {
+    background: rgba(12, 13, 14, 0.84);
+}
+
+.event-meta {
+    color: #c9c9c9;
+    font-size: 0.95rem;
+}
+
+.fight-name {
+    color: var(--ufc-gold);
+    font-weight: 800;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.status-paid {
+    background: rgba(25, 135, 84, 0.18);
+    color: #51d38a;
+}
+
+.status-open {
+    background: rgba(217, 35, 46, 0.18);
+    color: #ff6972;
+}
+
+.text-justify {
+    text-align: justify;
+}
+
+.qr-popup img {
+    width: 220px;
+    height: 220px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 8px;
+}

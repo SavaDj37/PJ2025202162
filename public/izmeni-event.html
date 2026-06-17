@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Izmeni event :: UFC Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body data-bs-theme="dark">
+    <main class="container page-shell">
+        <div class="crud-container">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Izmeni UFC event</strong>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id" class="form-label">ID:</label>
+                        <input type="number" class="form-control" id="id" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Naziv eventa:</label>
+                        <input type="text" class="form-control" id="title">
+                    </div>
+                    <div class="mb-3">
+                        <label for="headline" class="form-label">Glavna borba:</label>
+                        <input type="text" class="form-control" id="headline">
+                    </div>
+                    <div class="mb-3">
+                        <label for="weight" class="form-label">Kategorija:</label>
+                        <input type="text" class="form-control" id="weight">
+                    </div>
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Datum i vreme:</label>
+                        <input type="datetime-local" class="form-control" id="date">
+                    </div>
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Slika URL:</label>
+                        <input type="text" class="form-control" id="image">
+                    </div>
+                    <div class="mb-3">
+                        <label for="venue" class="form-label">Lokacija:</label>
+                        <select class="form-select" id="venue"></select>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="button" class="btn btn-success" id="save">
+                        <i class="fa-solid fa-floppy-disk"></i> Sačuvaj
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search)
+        const id = params.get('id')
+        const inputVenue = document.getElementById('venue')
+
+        function openAll() {
+            window.location.href = '/eventi.html'
+        }
+
+        function toInputDate(value) {
+            return value.substring(0, 16)
+        }
+
+        if (id == null || id == '') {
+            openAll()
+        }
+
+        retrieveData(`/api/ufc-event/${id}`, (event) => {
+            document.getElementById('id').value = event.eventId
+            document.getElementById('title').value = event.title
+            document.getElementById('headline').value = event.headlineFight
+            document.getElementById('weight').value = event.weightClass
+            document.getElementById('date').value = toInputDate(event.eventDate)
+            document.getElementById('image').value = event.imageUrl
+
+            fetch('/api/venue')
+                .then(rsp => rsp.json())
+                .then(venues => {
+                    for (let venue of venues) {
+                        const opt = document.createElement('option')
+                        opt.value = venue.venueId
+                        opt.innerText = `${venue.name} - ${venue.city}`
+                        inputVenue.appendChild(opt)
+                    }
+
+                    inputVenue.value = event.venue.venueId
+                })
+
+            document.getElementById('save').addEventListener('click', () => {
+                showConfirm('Sačuvaj izmene?', () => {
+                    return sendData(`/api/ufc-event/${event.eventId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            title: document.getElementById('title').value,
+                            headlineFight: document.getElementById('headline').value,
+                            weightClass: document.getElementById('weight').value,
+                            eventDate: document.getElementById('date').value,
+                            imageUrl: document.getElementById('image').value,
+                            venue: {
+                                venueId: inputVenue.value
+                            }
+                        })
+                    }).then(() => openAll())
+                })
+            })
+        })
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karte :: UFC Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body data-bs-theme="dark">
+    <main class="container page-shell">
+        <div class="card">
+            <div class="card-header fw-bold">
+                Karte
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Event</th>
+                            <th scope="col">Glavna borba</th>
+                            <th scope="col">Lokacija</th>
+                            <th scope="col">Datum</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Opcije</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tickets"></tbody>
+                </table>
+            </div>
+            <div class="card-footer">
+                <a href="/eventi.html" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Dodaj kartu
+                </a>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        const table = document.getElementById('tickets')
+
+        function pay(id) {
+            showConfirm(`Plati kartu ${id}?`, () => {
+                return sendData(`/api/ticket/${id}/pay`, { method: 'PUT' })
+                    .then(() => window.location.reload())
+            })
+        }
+
+        function remove(id) {
+            showConfirm(`Obrisi kartu ${id}?`, () => {
+                return sendData(`/api/ticket/${id}`, { method: 'DELETE' })
+                    .then(() => window.location.reload())
+            })
+        }
+
+        function showQr(id) {
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=UFC-TICKET-${id}`
+
+            Swal.fire({
+                title: `QR kod karte #${id}`,
+                html: `
+                    <div class="qr-popup">
+                        <img src="${qrUrl}" alt="QR kod za kartu ${id}">
+                        <div class="event-meta mt-3">UFC-TICKET-${id}</div>
+                    </div>
+                `,
+                confirmButtonText: 'Zatvori',
+                customClass: bootstrapClasses
+            })
+        }
+
+        retrieveData('/api/ticket', (data) => {
+            let content = ''
+
+            for (let ticket of data) {
+                content += `
+                    <tr>
+                        <th scope="row">${ticket.ticketId}</th>
+                        <td>${ticket.event.title}</td>
+                        <td class="fight-name">${ticket.event.headlineFight}</td>
+                        <td>${ticket.event.venue.name}, ${ticket.event.venue.city}</td>
+                        <td>${formatDateTime(ticket.event.eventDate)}</td>
+                        <td>${ticket.paidAt != null ?
+                        '<span class="status-pill status-paid">Plaćeno</span>' :
+                        '<span class="status-pill status-open">Nije plaćeno</span>'
+                    }
+                        </td>
+                        <td>${renderButtons(ticket)}</td>
+                    </tr>
+                    `
+            }
+
+            table.innerHTML = content
+        })
+
+        function renderButtons(ticket) {
+            if (ticket.paidAt == null) {
+                return `
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-success" type="button" onclick="pay(${ticket.ticketId})">
+                        <i class="fa-solid fa-credit-card"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="remove(${ticket.ticketId})">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+                `
+            }
+
+            return `
+            <div class="btn-group">
+                <button class="btn btn-sm btn-info" type="button" onclick="showQr(${ticket.ticketId})">
+                    <i class="fa-solid fa-qrcode"></i>
+                </button>
+            </div>
+            `
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokacije :: UFC Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body data-bs-theme="dark">
+    <main class="container page-shell">
+        <div class="card">
+            <div class="card-header fw-bold">
+                Lokacije
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Naziv</th>
+                            <th scope="col">Grad</th>
+                            <th scope="col">Država</th>
+                            <th scope="col">Kapacitet</th>
+                            <th scope="col">Opcije</th>
+                        </tr>
+                    </thead>
+                    <tbody id="venues"></tbody>
+                </table>
+            </div>
+            <div class="card-footer">
+                <a href="/nova-lokacija.html" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Dodaj lokaciju
+                </a>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        const table = document.getElementById('venues')
+
+        function edit(id) {
+            window.location.href = '/izmeni-lokaciju.html?id=' + id
+        }
+
+        function remove(id) {
+            showConfirm(`Obrisi lokaciju ${id}? Eventi na toj lokaciji vise nece biti prikazani.`, () => {
+                return sendData(`/api/venue/${id}`, { method: 'DELETE' })
+                    .then(() => window.location.reload())
+            })
+        }
+
+        retrieveData('/api/venue', (data) => {
+            let content = ''
+
+            for (let venue of data) {
+                content += `
+                    <tr>
+                        <th scope="row">${venue.venueId}</th>
+                        <td>${venue.name}</td>
+                        <td>${venue.city}</td>
+                        <td>${venue.country}</td>
+                        <td>${venue.capacity}</td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-success" type="button" onclick="edit(${venue.venueId})">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" type="button" onclick="remove(${venue.venueId})">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    `
+            }
+
+            table.innerHTML = content
+        })
+    </script>
+</body>
+
+</html>

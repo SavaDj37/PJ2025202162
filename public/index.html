@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Početna :: UFC Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body data-bs-theme="dark">
+    <main class="container page-shell">
+        <div class="section-title">
+            <i class="fa-solid fa-bolt"></i>
+            <h1 class="h3 m-0">UFC eventi</h1>
+        </div>
+        <div id="events" class="event-grid"></div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        retrieveData('/api/ufc-event', (data) => {
+            const list = document.getElementById('events')
+            let content = ''
+
+            for (let event of data) {
+                content += `
+                    <article class="card event-card" style="background-image: url('${event.imageUrl}')">
+                        <div class="card-body">
+                            <div class="event-meta mb-2">
+                                <i class="fa-solid fa-location-dot"></i>
+                                ${event.venue.name}, ${event.venue.city}
+                            </div>
+                            <h2 class="h5">${event.title}</h2>
+                            <div class="fight-name">${event.headlineFight}</div>
+                            <div class="event-meta mt-2">
+                                <i class="fa-regular fa-clock"></i>
+                                ${formatDateTime(event.eventDate)}
+                            </div>
+                        </div>
+                        <div class="card-footer d-flex gap-2">
+                            <a href="./detalji.html?id=${event.eventId}" class="btn btn-sm btn-outline-light">
+                                <i class="fa-solid fa-circle-info"></i> Detalji
+                            </a>
+                            <button class="btn btn-sm btn-primary" type="button" onclick="reserveTicket(${event.eventId})">
+                                <i class="fa-solid fa-ticket"></i> Karta
+                            </button>
+                        </div>
+                    </article>
+                    `
+            }
+
+            list.innerHTML = content
+        })
+    </script>
+</body>
+
+</html>
